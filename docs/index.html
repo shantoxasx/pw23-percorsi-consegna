@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Un camion o due furgoni? Consegne agroalimentari nell'area di Bari</title>
+<meta name="author" content="Mahfujur Rahman">
+<meta name="description" content="Pianificazione e confronto economico dei percorsi di consegna di un'impresa agroalimentare nell'area di Bari.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="apertura" id="apertura">
+  <div id="mappa-apertura" aria-hidden="true"></div>
+  <p class="autore">Project work di <strong>Mahfujur Rahman</strong><br>Matricola 0312500708</p>
+  <div class="titolo">
+    <h1>Un camion o due furgoni?</h1>
+    <p>Ortofrigo Barese consegna ogni mattina verdura fresca e surgelata a cinque clienti intorno a Bari. Un mezzo grande per tutti, o due piccoli che si dividono il lavoro?</p>
+    <a class="via" href="#gara">Guarda la gara</a>
+  </div>
+</header>
+
+<nav class="indice" aria-label="Sezioni">
+  <div class="wrap">
+    <a href="#gara">La gara</a>
+    <a href="#gioco">Prova tu</a>
+    <a href="#simulatore">Simulatore</a>
+    <a href="#contesto">Contesto</a>
+    <a href="#istanza">Dati</a>
+    <a href="#metodo">Metodo</a>
+    <a href="#soluzioni">Percorsi</a>
+    <a href="#costi">Costi</a>
+    <a href="#sensibilita">Sensibilità</a>
+    <a href="#limiti">Limiti</a>
+  </div>
+</nav>
+
+<main>
+
+<section id="gara" class="storia"><div class="binario">
+  <div class="scena">
+    <div class="quadro" data-q="mappa">
+      <div id="scena-mappa"></div>
+      <div class="comandi" id="comandi">
+        <button type="button" id="parti">Parti</button>
+        <output id="orologio" for="tempo">0 h 00 min</output>
+        <input type="range" id="tempo" min="0" max="1000" value="0" aria-label="Tempo trascorso dalla partenza">
+        <p class="punti"><span class="a" id="punti-a"></span><span class="b" id="punti-b"></span></p>
+      </div>
+      <p class="totale" id="totale"></p>
+    </div>
+    <div class="quadro" data-q="conto"><div id="scena-conto"></div></div>
+    <div class="quadro" data-q="orari"><div id="scena-orari"></div><p class="nota" id="orari-nota"></p></div>
+  </div>
+  <div class="passi">
+    <article class="passo" data-v="kg">
+      <h2>Cinque clienti, 1150 chili di verdura</h2>
+      <p>Supermercati, un centro di distribuzione, un ristorante e una mensa. Più grande è il cerchio, più merce aspettano. Tutto parte da Bari e deve restare al freddo.</p>
+    </article>
+    <article class="passo" data-v="A">
+      <h2>Il camion porta tutto <span class="a">in un giro</span></h2>
+      <p>Tiene 1200 kg, quindi basta da solo. Il giro più corto passa prima dalla costa e poi scende verso sud-est.</p>
+    </article>
+    <article class="passo" data-v="B">
+      <h2>I furgoni <span class="b">si dividono i clienti</span></h2>
+      <p>Ognuno tiene 700 kg. Modugno, Bitonto e Giovinazzo insieme ne pesano 750: per questo Modugno passa all'altro furgone.</p>
+    </article>
+    <article class="passo" data-v="gara">
+      <h2>Partono insieme. Chi finisce prima?</h2>
+      <p>Ogni consegna dura 20 minuti e si viaggia in media a 35 km/h. Un comune si colora quando ha ricevuto la merce: a sinistra dal camion, a destra dai furgoni.</p>
+      <p>Puoi fermare la gara o spostare il tempo a mano.</p>
+    </article>
+    <article class="passo" data-v="conto">
+      <h2>Il conto lo vince <span class="a">il camion</span></h2>
+      <p id="testo-conto"></p>
+    </article>
+    <article class="passo" data-v="orari">
+      <h2>Il tempo lo vincono <span class="b">i furgoni</span></h2>
+      <p id="testo-tempo"></p>
+      <p><a href="#simulatore">Prova a dare un prezzo al tempo</a></p>
+    </article>
+  </div>
+</div></section>
+
+<section id="gioco"><div class="wrap largo">
+  <div class="testa-gioco">
+    <h2>Batti l'algoritmo</h2>
+    <p>Sei l'autista del camion. Tocca i comuni nell'ordine in cui li visiteresti: alla fine torni a Bari. Riesci a trovare il giro più corto tra i 120 possibili?</p>
+  </div>
+  <div class="due">
+    <div class="tavola" id="gioco-mappa"></div>
+    <div>
+      <p class="contakm" id="gioco-km">0 km</p>
+      <p id="gioco-testo" aria-live="polite"></p>
+      <p class="bottoni"><button type="button" id="gioco-indietro">Annulla l'ultimo</button><button type="button" id="gioco-nuovo">Ricomincia</button><button type="button" id="gioco-ottimo">Mostra il migliore</button></p>
+      <div id="gioco-tutti"></div>
+      <p class="nota">Ogni punto è uno dei 120 giri. Il programma li prova tutti: per questo sa qual è il migliore, e non solo uno buono.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="simulatore"><div class="wrap largo">
+  <div class="testa-gioco">
+    <h2>Cambia i prezzi, guarda chi vince</h2>
+    <p>Parti da una situazione già pronta oppure muovi i cursori.</p>
+    <div class="bottoni" id="situazioni" role="group" aria-label="Situazioni pronte"></div>
+  </div>
+  <div class="sim">
+    <div id="sliders"></div>
+    <div>
+      <p id="sim-verdetto" aria-live="polite"></p>
+      <p id="sim-anno"></p>
+      <div id="sim-bilancia"></div>
+      <div id="sim-barre"></div>
+      <p class="nota">I percorsi restano gli stessi, perché dipendono solo dai chilometri. Il valore del tempo è un'ipotesi in più: a zero, il calcolo è quello del programma Python.</p>
+    </div>
+  </div>
+</div></section>
+<section id="contesto"><div class="wrap">
+  <h2>L'impresa e le sue consegne</h2>
+  <div class="corpo due">
+    <div>
+      <p><strong>Ortofrigo Barese S.r.l.</strong> è un'impresa simulata, con un nome di fantasia e sede a Bari. Confeziona e distribuisce ortaggi freschi di quarta gamma (insalate lavate, verdure pronte da cuocere) e verdure surgelate, prodotte con materia prima del territorio pugliese.</p>
+      <p>I prodotti sono deperibili: devono viaggiare in catena del freddo e arrivare in giornata. Un ritardo riduce la vita utile del prodotto sullo scaffale e aumenta lo scarto.</p>
+      <p>I clienti sono due supermercati, un centro di distribuzione, un ristorante con catering e una mensa. Il deposito coincide con la sede.</p>
+    </div>
+    <div class="domanda">
+      <p>Conviene un <strong class="a">unico veicolo frigo grande</strong> che serve tutti in un giro (scenario A), oppure <strong class="b">due furgoni frigo più piccoli</strong> che si dividono i clienti (scenario B)?</p>
+      <p>Con due furgoni si fanno più chilometri, ma l'ultima consegna arriva prima. Quanto costa questa differenza dipende dai prezzi, che qui si possono cambiare.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="istanza"><div class="wrap">
+  <h2>Un deposito, cinque clienti</h2>
+  <div class="corpo">
+    <p>I comuni sono reali, vicini a Bari. Le quantità sono scelte in modo che un solo furgone piccolo non basti, ma due sì.</p>
+    <div class="due">
+      <div><h3>Clienti e quantità</h3><table id="tab-clienti"></table></div>
+      <div><h3>Veicoli</h3><table id="tab-veicoli"></table></div>
+    </div>
+    <h3>Il grafo completo</h3>
+    <div class="tavola" id="mappa-istanza"></div>
+    <p class="nota">Ogni coppia di comuni è collegata: 6 nodi e 15 archi. Le etichette mostrano i chilometri dal deposito. Posizioni e linea di costa sono approssimate.</p>
+    <h3>Distanze su strada (km)</h3>
+    <div class="scorri"><table id="tab-distanze" class="matrice"></table></div>
+    <p class="nota">Rilevate con Google Maps il 23 dicembre 2026: per ogni coppia, la più corta tra le alternative in auto proposte. Per aggiornarle si modifica <code>data/instance.json</code> e si rilancia <code>python src/run.py</code>.</p>
+  </div>
+</div></section>
+
+<section id="metodo"><div class="wrap">
+  <h2>Tutte le soluzioni, una per una</h2>
+  <div class="corpo">
+    <p>Il programma costruisce tutti i giri possibili un cliente alla volta con una funzione ricorsiva (backtracking), abbandona un ramo appena il carico supera la capacità e tiene la soluzione con meno chilometri. Non usa euristiche né solutori: un algoritmo greedy o una ricerca locale non garantiscono l'ottimo.</p>
+    <div class="due">
+      <div>
+        <h3 class="a">Scenario A, un giro solo (TSP)</h3>
+        <p>Il giro parte dal deposito, visita i cinque clienti e torna. I giri possibili sono 5! = <strong id="n-a-amm"></strong>, tutti ammissibili perché i 1150 kg richiesti stanno nei 1200 kg del camion.</p>
+        <p>Nodi dell'albero di ricerca visitati: <strong id="n-a-nodi"></strong>. Rami potati per la capacità: <strong id="n-a-pot"></strong>.</p>
+      </div>
+      <div>
+        <h3 class="b">Scenario B, due giri (VRP)</h3>
+        <p>Per ogni cliente si decide il furgone. Il primo cliente va sempre al furgone 1, perché i furgoni sono identici. Su 2<sup>4</sup> = 16 assegnamenti, <strong id="n-b-amm"></strong> rispettano i 700 kg. Per ciascuno si cerca il giro migliore di ogni furgone.</p>
+        <p>Nodi visitati: <strong id="n-b-nodi"></strong>. Rami potati: <strong id="n-b-pot"></strong>. Giri valutati: <strong id="n-b-tour"></strong>.</p>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section id="soluzioni"><div class="wrap">
+  <h2>I percorsi migliori</h2>
+  <div class="corpo">
+    <div class="due">
+      <div><h3 class="a">Un camion</h3><div id="mappa-a" class="tavola"></div><div id="dett-a"></div></div>
+      <div><h3 class="b">Due furgoni</h3><div id="mappa-b" class="tavola"></div><div id="dett-b"></div></div>
+    </div>
+    <p class="nota">Modugno, Bitonto e Giovinazzo insieme pesano 750 kg, più dei 700 kg di un furgone: per questo il gruppo a nord-ovest viene diviso.</p>
+  </div>
+</div></section>
+
+<section id="costi"><div class="wrap">
+  <h2>Quanto costa una giornata</h2>
+  <div class="corpo">
+    <div class="due">
+      <dl>
+        <dt>Noleggio</dt><dd>Quota giornaliera per ogni veicolo usato.</dd>
+        <dt>Carburante</dt><dd>Chilometri per consumo per prezzo del gasolio.</dd>
+        <dt>Manutenzione</dt><dd>Euro per chilometro, diversi per veicolo.</dd>
+        <dt>Autisti</dt><dd>Ore di guida e di consegna per costo orario. Due furgoni richiedono due autisti.</dd>
+        <dt>Gruppo frigo</dt><dd>Energia per ogni ora di funzionamento.</dd>
+      </dl>
+      <div><table id="tab-costi"></table><p class="nota" id="nota-prezzi"></p></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="sensibilita"><div class="wrap">
+  <h2>Quando cambia il vincitore</h2>
+  <div class="corpo">
+    <p>Ogni grafico varia un solo prezzo e tiene gli altri ai valori di partenza. Dove le due linee si incrociano i due scenari costano uguale: è il punto di pareggio.</p>
+    <div class="due" id="sens"></div>
+    <p class="nota" id="sens-nota"></p>
+    <h3>Noleggio del camion contro noleggio del furgone</h3>
+    <div class="due">
+      <div class="tavola" id="heat"></div>
+      <div id="lettura"></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="limiti"><div class="wrap">
+  <h2>Che cosa il modello non dice</h2>
+  <div class="corpo">
+    <ul>
+      <li>Azienda e clienti sono simulati. Comuni e chilometri sono reali; quantità, capacità, noleggi, consumi e tempi sono ipotesi. Gasolio e costo dell'autista vengono da fonti ufficiali.</li>
+      <li>C'è un solo viaggio al giorno, senza finestre orarie né traffico: la velocità è una media costante. I pedaggi non sono considerati.</li>
+      <li>Si minimizzano i chilometri. Con questo modello di costo il percorso più corto è anche il più economico. Tra le divisioni possibili, quella scelta ha anche il giro più lungo di minore durata.</li>
+      <li>L'enumerazione completa funziona con 5 clienti, ma con 15 le sequenze sarebbero oltre 10<sup>12</sup>.</li>
+    </ul>
+  </div>
+</div></section>
+
+</main>
+
+<footer><div class="wrap">
+  <strong>Project work di Mahfujur Rahman, matricola 0312500708.</strong><br>
+  Traccia 23, Informatica per le Aziende Digitali (L-31). Codice in <code>src/</code>, dati in <code>data/</code>. Per rigenerare i risultati: <code>python src/run.py</code>.
+</div></footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

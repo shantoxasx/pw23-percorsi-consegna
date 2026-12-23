@@ -1,0 +1,54 @@
+{
+  "azienda": {
+    "nome": "Ortofrigo Barese S.r.l. (azienda simulata)",
+    "sede": "Bari (BA), Puglia"
+  },
+  "nodi": [
+    {"id": "Bari",       "tipo": "deposito", "lat": 41.1171, "lon": 16.8719, "domanda_kg": 0},
+    {"id": "Modugno",    "tipo": "cliente",  "lat": 41.0833, "lon": 16.7833, "domanda_kg": 250, "cliente": "Supermercato di quartiere"},
+    {"id": "Bitonto",    "tipo": "cliente",  "lat": 41.1086, "lon": 16.6911, "domanda_kg": 300, "cliente": "Centro di distribuzione alimentare"},
+    {"id": "Giovinazzo", "tipo": "cliente",  "lat": 41.1872, "lon": 16.6730, "domanda_kg": 200, "cliente": "Ristorante e catering"},
+    {"id": "Triggiano",  "tipo": "cliente",  "lat": 41.0653, "lon": 16.9216, "domanda_kg": 180, "cliente": "Mensa e ristorazione collettiva"},
+    {"id": "Noicattaro", "tipo": "cliente",  "lat": 41.0348, "lon": 16.9904, "domanda_kg": 220, "cliente": "Supermercato"}
+  ],
+  "distanze_km": {
+    "Bari":       {"Modugno": 10.8, "Bitonto": 17.7, "Giovinazzo": 23.9, "Triggiano": 10.0, "Noicattaro": 15.8},
+    "Modugno":    {"Bitonto": 9.6, "Giovinazzo": 18.6, "Triggiano": 15.7, "Noicattaro": 22.1},
+    "Bitonto":    {"Giovinazzo": 10.2, "Triggiano": 25.0, "Noicattaro": 30.9},
+    "Giovinazzo": {"Triggiano": 32.0, "Noicattaro": 37.8},
+    "Triggiano":  {"Noicattaro": 6.4}
+  },
+  "nota_distanze": "Distanze stradali in km rilevate con Google Maps il 23 dicembre 2026: per ogni coppia, la piu' corta tra le alternative in auto proposte, nel verso indicato. Il percorso Modugno-Giovinazzo piu' corto usa la A14 (pedaggio).",
+  "operativo": {
+    "velocita_media_kmh": 35,
+    "tempo_servizio_min": 20
+  },
+  "veicoli": {
+    "A": {
+      "descrizione": "1 furgone/camion frigo grande",
+      "n_veicoli": 1,
+      "capacita_kg": 1200,
+      "noleggio_giorno": 140.0,
+      "consumo_l_100km": 20.0,
+      "manutenzione_km": 0.12,
+      "gruppo_frigo_ora": 4.0
+    },
+    "B": {
+      "descrizione": "2 furgoni frigo piccoli identici",
+      "n_veicoli": 2,
+      "capacita_kg": 700,
+      "noleggio_giorno": 80.0,
+      "consumo_l_100km": 11.0,
+      "manutenzione_km": 0.08,
+      "gruppo_frigo_ora": 2.5
+    }
+  },
+  "prezzi": {
+    "gasolio_l": 2.13,
+    "autista_ora": 29.31
+  },
+  "fonti_prezzi": {
+    "gasolio_l": "Prezzo medio nazionale self service, rete stradale: 2,129 EUR/l (Ministero delle Imprese e del Made in Italy, 20 dicembre 2026), arrotondato a 2,13",
+    "autista_ora": "Costo medio orario 2026, personale viaggiante senza discontinuita', livello E2: 29,31 EUR/h (Ministero del Lavoro, D.D. 135 del 19 dicembre 2025)"
+  }
+}

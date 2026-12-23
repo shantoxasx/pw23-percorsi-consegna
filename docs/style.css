@@ -1,0 +1,154 @@
+/* Overpass deriva dai caratteri della segnaletica stradale (licenza SIL OFL, file locale). */
+@font-face{font-family:"Overpass";src:url("fonts/overpass.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root{
+  --brina:#e9f0f3;      /* fondo */
+  --carta:#ffffff;
+  --asfalto:#1d2b33;    /* testo */
+  --guardrail:#5a6b75;  /* testo secondario */
+  --riga:#c5d2d9;       /* linee */
+  --cartello:#0b4f9e;   /* scenario A */
+  --radicchio:#96184a;  /* scenario B, furgone 1 */
+  --carota:#c95a12;     /* scenario B, furgone 2 */
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:46px}
+body{margin:0;background:var(--brina);color:var(--asfalto);font:400 17px/1.6 "Overpass",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+p{margin:0 0 14px;max-width:68ch}
+a{color:var(--cartello)}
+:focus-visible{outline:3px solid var(--carota);outline-offset:2px}
+.a{color:var(--cartello)} .b{color:var(--radicchio)}
+
+/* apertura: la mappa come un cartello stradale */
+.apertura{position:relative;min-height:calc(100svh - 47px);background:var(--cartello);color:#fff;overflow:hidden;display:flex;align-items:flex-end}
+#mappa-apertura{position:absolute;inset:0}
+#mappa-apertura svg{display:block;width:100%;height:100%}
+.autore{position:absolute;z-index:1;top:clamp(14px,3.4vh,32px);left:clamp(18px,4.5vw,72px);margin:0;font-size:1.05rem;line-height:1.35}
+.titolo{position:relative;padding:0 clamp(18px,4.5vw,72px) clamp(26px,5vh,56px)}
+h1{font-size:clamp(3.3rem,min(8.6vw,18svh),9rem);line-height:.88;font-weight:850;letter-spacing:-.045em;margin:0 0 22px;max-width:5em}
+.titolo p{font-size:clamp(1.05rem,1.5vw,1.3rem);line-height:1.45;max-width:27em;margin:0 0 24px}
+.via{display:inline-block;background:#fff;color:var(--cartello);font-weight:750;font-size:1.15rem;text-decoration:none;padding:14px 24px 10px}
+.via:hover{background:var(--asfalto);color:#fff}
+.apertura :focus-visible{outline-color:#fff}
+
+/* racconto: la scena resta ferma, i passi scorrono */
+.storia{padding:0;background:var(--carta)}
+.binario{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);max-width:1440px;margin:0 auto}
+.scena{position:sticky;top:47px;height:calc(100svh - 47px);display:grid;align-items:center;padding:20px 0 20px clamp(18px,3vw,44px)}
+.quadro{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.quadro.si{opacity:1;visibility:visible}
+.quadro svg{display:block;width:100%;height:auto;max-height:calc(100svh - 230px)}
+.passi{padding:0 clamp(18px,4vw,64px)}
+.passo{min-height:88svh;display:flex;flex-direction:column;justify-content:center}
+.passo:last-child{min-height:100svh}
+.passo h2{position:static;font-size:clamp(2rem,3.5vw,3.3rem);line-height:1;letter-spacing:-.035em;margin:0 0 18px;text-wrap:balance}
+.passo p{font-size:1.16rem;max-width:30em}
+.totale{font-weight:750;font-size:1.25rem;margin:12px 0 0;min-height:1.6em}
+.comandi{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:6px 18px;align-items:center;margin-top:12px}
+.comandi[hidden],.totale[hidden]{display:none}
+.comandi button{min-width:104px}
+#orologio{font-size:1.9rem;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:5px;min-width:7.2em}
+#tempo{width:100%;accent-color:var(--asfalto)}
+.punti{grid-column:1/-1;margin:0;max-width:none;display:grid;grid-template-columns:1fr 1fr;gap:16px;font-weight:650}
+
+button{font:inherit}
+.comandi button,.bottoni button{font-weight:700;background:var(--carta);border:2px solid var(--asfalto);color:var(--asfalto);padding:9px 16px 6px;cursor:pointer}
+.comandi button{background:var(--asfalto);color:#fff}
+.bottoni{display:flex;flex-wrap:wrap;gap:8px;max-width:none;margin:0 0 20px}
+.bottoni button:hover:not(:disabled),.bottoni button[aria-pressed=true]{background:var(--asfalto);color:#fff}
+.bottoni button:disabled{opacity:.4;cursor:default}
+
+/* gioco e simulatore: tutta la larghezza */
+section>.wrap.largo{display:block}
+.largo h2{position:static;font-size:clamp(2.2rem,4.6vw,4rem);letter-spacing:-.04em;line-height:.95;margin-bottom:16px}
+.testa-gioco{margin-bottom:26px}
+.testa-gioco>p{font-size:1.14rem}
+#gioco .due{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.contakm{font-size:clamp(3rem,6vw,5rem);font-weight:850;letter-spacing:-.045em;line-height:1;margin:0 0 6px;font-variant-numeric:tabular-nums}
+#gioco-testo{font-size:1.1rem;min-height:4.8em}
+.nodo{cursor:pointer}
+.nodo:focus{outline:none}
+.nodo:focus-visible circle:first-child,.nodo:hover circle:first-child{fill:#cfe1ea}
+.nodo:focus-visible circle:first-child{stroke:var(--carota);stroke-width:3}
+#sim-anno{color:var(--guardrail);min-height:1.6em}
+
+/* indice */
+.indice{position:sticky;top:0;z-index:5;background:var(--asfalto)}
+.indice .wrap{max-width:1440px;display:flex;gap:4px 26px;overflow-x:auto;scrollbar-width:none}
+.indice a{color:#dfe8ec;text-decoration:none;padding:13px 0 10px;white-space:nowrap;font-size:.97rem;border-bottom:3px solid transparent}
+.indice a:hover{color:#fff}
+.indice a.qui{color:#fff;border-color:#fff}
+
+/* sezioni: titolo a sinistra, contenuto a destra */
+section{padding:56px 0 48px;border-bottom:1px solid var(--riga)}
+section>.wrap{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px 48px}
+section>.wrap>h2{grid-column:1}
+section>.wrap>.corpo{grid-column:2;min-width:0}
+h2{font-size:1.6rem;line-height:1.12;font-weight:800;letter-spacing:-.02em;margin:0;align-self:start;position:sticky;top:76px}
+h3{font-size:1.14rem;font-weight:750;line-height:1.3;margin:30px 0 10px}
+.corpo>:first-child,.due>*>:first-child{margin-top:0}
+.due{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 36px;align-items:start}
+.due+.due,.corpo>.due{margin-top:22px}
+.domanda{border-top:4px solid var(--asfalto);padding-top:14px}
+
+table{border-collapse:collapse;width:100%;font-size:.97rem;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--riga);padding:8px 10px 6px;text-align:left}
+thead th,tr.testa th{border-bottom:2px solid var(--asfalto);font-weight:700}
+.num{text-align:right}
+tr.tot td{font-weight:800;border-top:2px solid var(--asfalto)}
+.matrice th,.matrice td{text-align:right}
+.matrice th:first-child{text-align:left}
+.matrice .diag{color:var(--riga)}
+.scorri{overflow-x:auto}
+
+.tavola{background:var(--carta)}
+.tavola svg{display:block;width:100%;height:auto}
+.nota{font-size:.92rem;color:var(--guardrail);margin:8px 0 0}
+.giro{margin:12px 0 0;padding-left:14px;border-left:5px solid}
+.giro small{display:block;font-size:.92rem;color:var(--guardrail)}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 22px}
+dt{font-weight:750} dd{margin:0;max-width:60ch}
+ul{padding-left:1.1em;margin:0} li{margin:0 0 10px;max-width:68ch}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.87em}
+
+/* simulatore */
+#simulatore{background:var(--carta)}
+.sim{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:44px;align-items:start}
+.sim>:last-child{position:sticky;top:76px}
+.cursore{margin:0 0 20px}
+.cursore label{display:flex;justify-content:space-between;gap:12px;font-weight:650}
+.cursore output{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cursore input{width:100%;margin:8px 0 2px;accent-color:var(--asfalto);height:22px}
+.cursore small{display:block;color:var(--guardrail);font-size:.9rem;line-height:1.35}
+#sim-verdetto{font-size:1.35rem;line-height:1.3;font-weight:650;margin-bottom:16px;min-height:2.6em}
+.ripristina{font:inherit;font-weight:650;background:none;border:2px solid var(--asfalto);color:inherit;padding:8px 16px 5px;cursor:pointer}
+.ripristina:hover{background:var(--asfalto);color:#fff}
+
+footer strong{color:var(--asfalto)}
+footer{padding:28px 0 44px;color:var(--guardrail);font-size:.95rem}
+svg text{font-family:"Overpass",system-ui,sans-serif}
+
+@media (prefers-reduced-motion:no-preference){
+  .disegna{stroke-dasharray:1;stroke-dashoffset:1;animation:traccia .45s ease-out forwards}
+  @keyframes traccia{to{stroke-dashoffset:0}}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media (max-width:960px){
+  .sim,#gioco .due{grid-template-columns:minmax(0,1fr);gap:26px}
+  .binario{display:block}
+  .scena{height:auto;padding:12px 18px;background:var(--carta);z-index:2;border-bottom:1px solid var(--riga)}
+  .quadro svg{max-height:42svh}
+  .passo{min-height:74svh;justify-content:flex-start;padding-top:34px}
+  .passo:last-child{min-height:60svh}
+  section>.wrap{grid-template-columns:minmax(0,1fr)}
+  section>.wrap>.corpo{grid-column:1}
+  h2,.sim>:last-child{position:static}
+}
+@media (max-width:680px){
+  .comandi{grid-template-columns:auto 1fr}#tempo{grid-column:1/-1}.punti{font-size:.92rem;line-height:1.3;gap:10px}#orologio{font-size:1.6rem;min-width:0}
+
+  body{font-size:16px}.wrap{padding:0 18px}
+  .due{grid-template-columns:minmax(0,1fr)}
+  section{padding:38px 0 34px}
+  dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:12px}
+}
