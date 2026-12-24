@@ -561,6 +561,70 @@
   $("gioco-nuovo").addEventListener("click", function () { scelti = []; gioco(); });
   $("gioco-ottimo").addEventListener("click", function () { scelti = SC.A.giri_dettaglio[0].clienti.slice(); gioco(); });
 
+  // ---------- test ----------
+  var GRUPPI = [
+    ["Grafo e dati", [["TC1", "Grafo completo", "6 nodi, 15 archi, grado 5"], ["TC2", "Distanze simmetriche", "andata = ritorno, diagonale 0"], ["TC3", "Disuguaglianza triangolare", "nessuna scorciatoia passando da un terzo comune"], ["TC4", "Arco assente", "errore KeyError"]]],
+    ["Vincolo di capacità", [["TC5", "550 kg su 700", "ammesso"], ["TC6", "750 kg su 750 (limite)", "ammesso"], ["TC7", "750 kg su 700 e su 749", "rifiutato"], ["TC8", "Domanda totale di 1150 kg", "più di 700, non più di 1200"], ["TC23", "Limite dentro il backtracking: 750 kg su 750 e 749", "ammesso / nessun giro"]]],
+    ["Un camion", [["TC9", "Numero di giri valutati", "120, nessun ramo potato"], ["TC10", "Minimo uguale all'oracolo", "81,6 km"], ["TC11", "Giro valido", "ogni cliente una volta, ultima consegna prima del rientro"], ["TC12", "Capacità di 1149 e 100 kg", "nessuna soluzione"]]],
+    ["Due furgoni", [["TC13", "Minimo uguale all'oracolo", "100,5 km"], ["TC14", "Vincoli dei due giri", "al massimo 700 kg, tutti serviti una volta"], ["TC15", "Potatura", "meno di 16 assegnamenti"], ["TC16", "Furgoni da 1200 kg", "al massimo 81,6 km"], ["TC17", "Capacità di 100 e 574 kg", "nessuna soluzione"], ["TC24", "Nessuna soluzione speculare, capacità di 700 e 750 kg", "6 e 9 assegnamenti"]]],
+    ["Casi limite", [["TC18", "Nessun cliente", "0 km"], ["TC19", "Solo Modugno", "21,6 km"], ["TC25", "Giro vuoto", "0 km"], ["TC27", "Due giri di pari lunghezza", "resta il primo trovato"]]],
+    ["Costi e pareggio", [["TC20", "0 km e 0 ore", "resta solo il noleggio"], ["TC21", "Costo del camion", "317,73 €"], ["TC22", "Gasolio a 1, 2 e 3 €/l", "il costo cresce in modo lineare"], ["TC26", "Pareggio sul noleggio del camion", "158,21 €"]]]
+  ];
+  var MUTANTI = [["Limite di capacità: > diventa >=", "TC23"], ["Il primo cliente può andare anche al furgone 2", "TC24"], ["Limite del furgone 1: <= diventa <", "TC24"],
+                 ["Scelta del minimo: < diventa <=", "TC11, TC27"], ["Manca il ritorno al deposito", "TC10, TC11, TC13, TC19, TC27"], ["Capacità aumentata di 100 kg", "TC12, TC23"]];
+  var COPERTURA = [["grafo.py", 100], ["model.py", 100], ["run.py", 99], ["solver.py", 98], ["Totale", 99]];
+  function sicuro(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function tond(x) { return Math.round(x * 10) / 10; }
+  function peso(l) { return l.reduce(function (t, c) { return t + nodi.find(function (n) { return n.id === c; }).domanda_kg; }, 0); }
+  function minimo(l) { return Math.min.apply(null, permuta(l).map(function (g) { return g.length ? lungo(g, true) : 0; })); }
+  // tutte le divisioni dei clienti in due furgoni; il primo cliente sta sempre nel furgone 1
+  function divisioni(cap) {
+    var out = [];
+    for (var m = 0; m < Math.pow(2, clienti.length - 1); m++) {
+      var a = [clienti[0]], b = [];
+      clienti.slice(1).forEach(function (c, i) { (m >> i & 1 ? a : b).push(c); });
+      if (peso(a) <= cap && peso(b) <= cap) out.push([a, b]);
+    }
+    return out;
+  }
+  // [controllo, risultato atteso, calcolo rifatto adesso]
+  var VIVO = [
+    ["Archi del grafo completo", 15, function () { var n = 0; nodi.forEach(function (a, i) { nodi.slice(i + 1).forEach(function (b) { if (D.distanze[a.id][b.id] > 0) n++; }); }); return n; }],
+    ["Terne che violano la disuguaglianza triangolare", 0, function () { var n = 0; nodi.forEach(function (a) { nodi.forEach(function (b) { nodi.forEach(function (c) { if (D.distanze[a.id][b.id] > tond(D.distanze[a.id][c.id] + D.distanze[c.id][b.id])) n++; }); }); }); return n; }],
+    ["Giri possibili con un camion", SC.A.tour_valutati, function () { return permuta(clienti).length; }],
+    ["Giro più corto con un camion", SC.A.km_totali, function () { return minimo(clienti); }, km],
+    ["Divisioni ammesse con 700 kg", SC.B.partizioni_ammissibili, function () { return divisioni(inst.veicoli.B.capacita_kg).length; }],
+    ["Giri più corti con due furgoni", SC.B.km_totali, function () { return Math.min.apply(null, divisioni(inst.veicoli.B.capacita_kg).map(function (d) { return tond(minimo(d[0]) + minimo(d[1])); })); }, km],
+    ["Costo del camion", SC.A.costi.totale, function () { return costi("A", base).totale; }, eur],
+    ["Costo dei due furgoni", SC.B.costi.totale, function () { return costi("B", base).totale; }, eur],
+    ["Pareggio sul noleggio del camion", D.breakeven.noleggio_A.valore_pareggio, function () { return pareggio(base, "nolA"); }, eur]
+  ];
+  function rigaVivo(r, v) {
+    var f = r[3] || num, ok = v !== undefined && Math.abs(v - r[1]) < 1e-6;
+    return "<tr><td>" + r[0] + "</td><td class='num'>" + f(r[1]) + "</td><td class='num'>" + (v === undefined ? "" : f(v)) + "</td><td class='num " + (ok ? "ok" : "no") + "'>" + (v === undefined ? "" : ok ? "superato" : "fallito") + "</td></tr>";
+  }
+  function provaVivo(fatti) {
+    $("test-vivo").innerHTML = "<tr class='testa'><th>Controllo</th><th class='num'>Atteso</th><th class='num'>Ricalcolato</th><th class='num'>Esito</th></tr>" + VIVO.map(function (r, i) { return rigaVivo(r, fatti[i]); }).join("");
+  }
+  function test() {
+    $("test-gruppi").innerHTML = GRUPPI.map(function (g, i) {
+      return "<details" + (i ? "" : " open") + "><summary>" + g[0] + " <span>" + g[1].length + " test</span></summary><table>" + g[1].map(function (t) { return "<tr><td>" + t[0] + "</td><td>" + sicuro(t[1]) + "</td><td>" + sicuro(t[2]) + "</td></tr>"; }).join("") + "</table></details>";
+    }).join("");
+    $("test-mutanti").innerHTML = "<tr class='testa'><th>Errore introdotto</th><th>Test che lo scoprono</th></tr>" + MUTANTI.map(function (m) { return "<tr><td>" + sicuro(m[0]) + "</td><td>" + m[1] + "</td></tr>"; }).join("");
+    $("test-copertura").innerHTML = "<tr class='testa'><th>File</th><th class='num'>Copertura</th></tr>" + COPERTURA.map(function (c) { return "<tr" + (c[0] === "Totale" ? " class='tot'" : "") + "><td>" + c[0] + "</td><td class='num'>" + c[1] + "%</td></tr>"; }).join("");
+    provaVivo([]);
+    $("test-avvia").addEventListener("click", function () {
+      var b = this, fatti = [], pausa = CALMO ? 0 : 160; b.disabled = true; $("test-esito").textContent = ""; provaVivo(fatti);
+      (function avanti() {
+        fatti.push(VIVO[fatti.length][2]()); provaVivo(fatti);
+        if (fatti.length < VIVO.length) return setTimeout(avanti, pausa);
+        var ok = fatti.filter(function (v, i) { return Math.abs(v - VIVO[i][1]) < 1e-6; }).length;
+        $("test-esito").textContent = ok === VIVO.length ? "Tutti i " + ok + " controlli superati." : "Attenzione: " + (VIVO.length - ok) + " controlli falliti.";
+        b.textContent = "Esegui di nuovo"; b.disabled = false;
+      })();
+    });
+  }
+
   // ---------- avvio ----------
   [["n-a-amm", "A", "ammissibili"], ["n-a-nodi", "A", "nodi_visitati"], ["n-a-pot", "A", "rami_potati"], ["n-b-amm", "B", "ammissibili"],
    ["n-b-pot", "B", "rami_potati"], ["n-b-tour", "B", "tour_valutati"], ["n-b-nodi", "B", "nodi_visitati"]].forEach(function (r) { $(r[0]).textContent = SC[r[1]][r[2]]; });
@@ -569,7 +633,7 @@
   tabelle();
   mappa("mappa-istanza", null); mappa("mappa-a", "A"); mappa("mappa-b", "B");
   dettaglio("dett-a", "A"); dettaglio("dett-b", "B");
-  gioco(); situazioni(); cursori(); sensibilita(); mappaNoleggi(); racconto();
+  gioco(); situazioni(); cursori(); sensibilita(); mappaNoleggi(); test(); racconto();
 
   // voce dell'indice della sezione visibile
   if ("IntersectionObserver" in window) {

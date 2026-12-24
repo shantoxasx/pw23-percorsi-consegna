@@ -31,6 +31,7 @@
     <a href="#soluzioni">Percorsi</a>
     <a href="#costi">Costi</a>
     <a href="#sensibilita">Sensibilità</a>
+    <a href="#test">Test</a>
     <a href="#limiti">Limiti</a>
   </div>
 </nav>
@@ -204,6 +205,38 @@
     <div class="due">
       <div class="tavola" id="heat"></div>
       <div id="lettura"></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="test"><div class="wrap">
+  <h2>Come so che i numeri sono giusti</h2>
+  <div class="corpo">
+    <p>27 test automatici controllano il programma Python. Per i percorsi il risultato atteso viene da un oracolo: un secondo calcolo, scritto in modo diverso, che deve arrivare allo stesso numero.</p>
+    <div class="prova">
+      <div class="prova-testa">
+        <h3>Prova dal vivo</h3>
+        <button type="button" id="test-avvia">Esegui i controlli</button>
+      </div>
+      <p>Il browser rifà da zero i calcoli principali e li confronta con i risultati salvati da Python. Non sono i 27 test, ma una verifica in più.</p>
+      <div class="scorri"><table id="test-vivo"></table></div>
+      <p id="test-esito" aria-live="polite"></p>
+    </div>
+    <h3>I 27 test in Python</h3>
+    <div id="test-gruppi"></div>
+    <p class="nota">Si eseguono con <code>python tests/test_solver.py</code>. TC1-TC22 sono stati scritti dopo il solver, TC23-TC27 dopo aver introdotto errori di proposito.</p>
+    <div class="due">
+      <div>
+        <h3>E se il codice fosse sbagliato?</h3>
+        <p>Si cambia di proposito una riga del solver alla volta: almeno un test deve fallire.</p>
+        <table id="test-mutanti"></table>
+      </div>
+      <div>
+        <h3>Quanto codice è controllato</h3>
+        <p>Istruzioni e rami eseguiti dai test e dal programma, misurati con <code>coverage</code>.</p>
+        <table id="test-copertura"></table>
+        <p class="nota">La riga scoperta in solver.py è un controllo di difesa che non può scattare.</p>
+      </div>
     </div>
   </div>
 </div></section>
