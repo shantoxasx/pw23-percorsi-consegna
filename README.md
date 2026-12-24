@@ -51,7 +51,7 @@ Python è già incluso nello zip.
 
 ## Fonti dei dati
 
-- **Distanze:** Google Maps, 23 dicembre 2026.
-- **Gasolio (2,13 €/l):** Ministero delle Imprese e del Made in Italy, media nazionale self service del 20 dicembre 2026.
+- **Distanze:** Google Maps.
+- **Gasolio (2,13 €/l):** Ministero delle Imprese e del Made in Italy, media nazionale.
 - **Autista (29,31 €/h):** Ministero del Lavoro, decreto direttoriale 135 del 19 dicembre 2025, livello E2.
 - **Ipotesi:** azienda, quantità, capacità, noleggi, consumi, manutenzione, gruppo frigo, velocità e tempo di consegna.
